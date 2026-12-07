@@ -50,6 +50,12 @@
   class="bg-stoneGray text-stoneGray font-sans antialiased overflow-x-hidden selection:bg-laterite selection:text-parchment"
   style="overflow:hidden;">
 
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Subtle Cursor Ambient Glow (Desktop) -->
+  <div id="cursor-glow" aria-hidden="true"></div>
+
   <!-- 3D Sudarshan Chakra Cinematic Loading Screen -->
   <div id="loader"
     style="position:fixed;inset:0;z-index:9999;background:#2B2724;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;">
@@ -257,48 +263,51 @@
         class="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-laterite/10 rounded-full blur-3xl -z-10 animate-pulse-slow">
       </div>
 
-      <!-- Sacred Symbol -->
-      <div class="mb-6 flex justify-center">
-        <svg class="w-12 h-12 text-accentGold filter drop-shadow-md" viewBox="0 0 100 100" fill="none"
-          xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="2" />
-          <path d="M50 10v80M10 50h80" stroke="currentColor" stroke-width="2" />
-          <path d="M50 50 L22 22 M50 50 L78 78 M50 50 L22 78 M50 50 L78 22" stroke="currentColor" stroke-width="1.5"
-            stroke-dasharray="2 2" />
-          <circle cx="50" cy="50" r="8" fill="#8B2612" stroke="currentColor" stroke-width="1" />
-        </svg>
+      <!-- Sacred Symbol with Orbiting Ring -->
+      <div class="mb-6 flex justify-center hero-reveal" data-hero-delay="0">
+        <div class="relative inline-flex items-center justify-center hero-float">
+          <span class="hero-orbit-ring" aria-hidden="true"></span>
+          <svg class="w-12 h-12 text-accentGold filter drop-shadow-md relative z-10" viewBox="0 0 100 100" fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="2" />
+            <path d="M50 10v80M10 50h80" stroke="currentColor" stroke-width="2" />
+            <path d="M50 50 L22 22 M50 50 L78 78 M50 50 L22 78 M50 50 L78 22" stroke="currentColor" stroke-width="1.5"
+              stroke-dasharray="2 2" />
+            <circle cx="50" cy="50" r="8" fill="#8B2612" stroke="currentColor" stroke-width="1" />
+          </svg>
+        </div>
       </div>
 
       <!-- Tagline Mini Banner -->
-      <p class="text-accentGold font-serif font-semibold text-xs md:text-sm tracking-[0.3em] uppercase mb-4 opacity-90"
-        id="hero-tagline-small">
+      <p class="text-accentGold font-serif font-semibold text-xs md:text-sm tracking-[0.3em] uppercase mb-4 opacity-90 hero-reveal"
+        data-hero-delay="1" id="hero-tagline-small">
         Connecting AI & Sacred Arts
       </p>
 
       <!-- Main Name -->
       <h1
-        class="text-parchment font-serif text-5xl md:text-7xl font-black tracking-wider leading-tight filter drop-shadow-lg mb-6"
-        id="hero-title">
+        class="text-parchment font-serif text-5xl md:text-7xl font-black tracking-wider leading-tight filter drop-shadow-lg mb-6 hero-reveal hero-shimmer-text"
+        data-hero-delay="2" id="hero-title">
         Kiran Kumar Pradhan
       </h1>
 
       <!-- Subtitle -->
-      <p class="text-parchment/90 font-sans text-lg md:text-2xl font-light tracking-wide max-w-2xl mx-auto mb-4 border-y border-laterite/20 py-3"
-        id="hero-subtitle">
+      <p class="text-parchment/90 font-sans text-lg md:text-2xl font-light tracking-wide max-w-2xl mx-auto mb-4 border-y border-laterite/20 py-3 hero-reveal"
+        data-hero-delay="3" id="hero-subtitle">
         B.Tech Undergraduate @ <span class="text-accentGold font-medium">NIT Rourkela '29</span> | Aspiring Data
         Scientist
       </p>
 
       <!-- Core Focus Tagline -->
-      <p class="text-parchment/70 font-sans text-sm md:text-base italic mb-10 tracking-widest max-w-xl mx-auto"
-        id="hero-philosophy">
+      <p class="text-parchment/70 font-sans text-sm md:text-base italic mb-10 tracking-widest max-w-xl mx-auto hero-reveal"
+        data-hero-delay="4" id="hero-philosophy">
         "Bridging Machine Learning, Deep Learning, and GenAI."
       </p>
 
       <!-- Location Info -->
       <div
-        class="flex items-center justify-center gap-2 text-parchment/60 text-xs md:text-sm tracking-widest uppercase mb-12"
-        id="hero-location">
+        class="flex items-center justify-center gap-2 text-parchment/60 text-xs md:text-sm tracking-widest uppercase mb-12 hero-reveal"
+        data-hero-delay="5" id="hero-location">
         <svg class="w-4 h-4 text-laterite" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -308,9 +317,9 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row justify-center items-center gap-6" id="hero-actions">
+      <div class="flex flex-col sm:flex-row justify-center items-center gap-6 hero-reveal" data-hero-delay="6" id="hero-actions">
         <a href="#about"
-          class="w-full sm:w-auto bg-laterite text-parchment font-serif font-bold text-sm tracking-widest uppercase px-8 py-4 border border-accentGold/40 hover:bg-laterite/90 shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
+          class="cta-shimmer w-full sm:w-auto bg-laterite text-parchment font-serif font-bold text-sm tracking-widest uppercase px-8 py-4 border border-accentGold/40 hover:bg-laterite/90 shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 group"
           id="btn-explore">
           <span>Explore Journey</span>
           <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none"

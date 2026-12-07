@@ -2,6 +2,17 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+  // Helper to trigger staggered Hero entrance motion graphics
+  function revealHeroElements() {
+    const heroItems = document.querySelectorAll('.hero-reveal');
+    heroItems.forEach((el) => {
+      const delayIndex = parseInt(el.getAttribute('data-hero-delay') || '0', 10);
+      setTimeout(() => {
+        el.classList.add('is-revealed');
+      }, delayIndex * 110);
+    });
+  }
+
   // 1. CINEMATIC 3D SUDARSHAN CHAKRA LOADER
   function init3DLoader() {
     const canvas = document.getElementById('sudarshan-canvas');
@@ -25,9 +36,10 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     } catch (e) {
-      // WebGL not available â€” skip loader immediately
+      // WebGL not available — skip loader immediately
       loader.style.display = 'none';
       document.body.style.overflow = '';
+      revealHeroElements();
       return;
     }
     renderer.setSize(W, H);
@@ -444,6 +456,9 @@ document.addEventListener('DOMContentLoaded', () => {
         loader.style.pointerEvents = 'none';
         setTimeout(() => { loader.style.display = 'none'; }, 750);
 
+        // Trigger Hero entrance motion graphics
+        setTimeout(revealHeroElements, 180);
+
         // Start background music loop after loader fades
         if (typeof window.startPortfolioBGM === 'function') {
           window.startPortfolioBGM();
@@ -517,19 +532,42 @@ document.addEventListener('DOMContentLoaded', () => {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
+    // Mouse interaction state for neural network
+    const mouse = { x: null, y: null, radius: 160 };
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
     // Particle Constructor
     class Particle {
       constructor() {
         this.x = Math.random() * canvas.width;
         this.y = Math.random() * canvas.height;
-        this.vx = (Math.random() - 0.5) * 0.4;
-        this.vy = (Math.random() - 0.5) * 0.4;
+        this.vx = (Math.random() - 0.5) * 0.45;
+        this.vy = (Math.random() - 0.5) * 0.45;
         this.radius = Math.random() * 2 + 1;
       }
 
       update() {
         this.x += this.vx;
         this.y += this.vy;
+
+        // Subtle cursor attraction / swirl
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < mouse.radius && dist > 18) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            this.x += (dx / dist) * force * 0.6;
+            this.y += (dy / dist) * force * 0.6;
+          }
+        }
 
         // Bounce walls
         if (this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
@@ -540,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         // Terracotta accent particles
-        ctx.fillStyle = 'rgba(139, 38, 18, 0.4)';
+        ctx.fillStyle = 'rgba(139, 38, 18, 0.45)';
         ctx.fill();
       }
     }
@@ -562,11 +600,27 @@ document.addEventListener('DOMContentLoaded', () => {
           if (dist < maxDistance) {
             // Fade lines as they drift apart
             const opacity = 1 - (dist / maxDistance);
-            ctx.strokeStyle = `rgba(212, 175, 55, ${opacity * 0.12})`;
+            ctx.strokeStyle = `rgba(212, 175, 55, ${opacity * 0.14})`;
             ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(particles[a].x, particles[a].y);
             ctx.lineTo(particles[b].x, particles[b].y);
+            ctx.stroke();
+          }
+        }
+
+        // Golden neural synapse connections to cursor
+        if (mouse.x !== null && mouse.y !== null) {
+          const mdx = particles[a].x - mouse.x;
+          const mdy = particles[a].y - mouse.y;
+          const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mDist < mouse.radius) {
+            const mOpacity = 1 - (mDist / mouse.radius);
+            ctx.strokeStyle = `rgba(212, 175, 55, ${mOpacity * 0.28})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particles[a].x, particles[a].y);
+            ctx.lineTo(mouse.x, mouse.y);
             ctx.stroke();
           }
         }
@@ -674,12 +728,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. SCROLL FADE-IN ANIMATIONS: Trigger standard scroll animations
+  // 5. SCROLL FADE-IN ANIMATIONS: Staggered Scroll & Divider Motion Graphics
   const fadeElements = document.querySelectorAll('.pattachitra-border, .pattachitra-border-thin, #timeline-container > div, #projects-grid > div');
 
-  // Add animation classes dynamically
-  fadeElements.forEach(el => {
+  // Add animation classes dynamically with sibling stagger
+  fadeElements.forEach((el) => {
     el.classList.add('fade-in-section');
+    if (el.parentElement && (el.parentElement.id === 'projects-grid' || el.parentElement.classList.contains('flex-col'))) {
+      const siblings = Array.from(el.parentElement.children);
+      const idx = siblings.indexOf(el);
+      if (idx > 0) {
+        el.style.transitionDelay = `${Math.min(idx % 3, 4) * 90}ms`;
+      }
+    }
   });
 
   const scrollFadeObserver = new IntersectionObserver((entries) => {
@@ -692,12 +753,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }, {
     root: null,
     threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
+    rootMargin: '0px 0px -40px 0px'
   });
 
   fadeElements.forEach(el => {
     scrollFadeObserver.observe(el);
   });
+
+  // Section divider draw-in animation
+  document.querySelectorAll('section .text-center.mb-16 > div.flex.justify-center.items-center').forEach(divider => {
+    divider.classList.add('section-divider-animate');
+    scrollFadeObserver.observe(divider);
+  });
+
+  // Staggered skill badge pop-in
+  const skillsList = document.getElementById('skills-list');
+  if (skillsList) {
+    const badges = skillsList.querySelectorAll('.skill-badge');
+    badges.forEach(badge => badge.classList.add('skill-badge-hidden'));
+
+    const skillsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          badges.forEach((badge, i) => {
+            setTimeout(() => {
+              badge.classList.remove('skill-badge-hidden');
+              badge.classList.add('skill-badge-visible');
+            }, i * 65);
+          });
+          skillsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    skillsObserver.observe(skillsList);
+  }
 
   // 6. STICKY NAV BACKGROUND SHIFT
   const nav = document.getElementById('main-nav');
@@ -1212,5 +1302,103 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initVideoLightbox();
+
+  // 10. MOTION GRAPHICS CONTROLLER (Scroll Progress, Cursor Glow, 3D Tilt & Hero Parallax)
+  function initMotionGraphics() {
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouchDevice = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+    // A. Scroll Progress Bar
+    const progressBar = document.getElementById('scroll-progress-bar');
+    if (progressBar) {
+      const updateScrollProgress = () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressBar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+    }
+
+    if (prefersReducedMotion || isTouchDevice) {
+      // Ensure hero elements are immediately visible if reduced motion is on
+      if (prefersReducedMotion) revealHeroElements();
+      return;
+    }
+
+    // B. Ambient Cursor Glow
+    const cursorGlow = document.getElementById('cursor-glow');
+    if (cursorGlow) {
+      let glowX = -9999, glowY = -9999;
+      let currentX = -9999, currentY = -9999;
+      let glowActive = false;
+
+      document.addEventListener('mousemove', (e) => {
+        glowX = e.clientX - 210;
+        glowY = e.clientY - 210;
+        if (!glowActive) {
+          currentX = glowX;
+          currentY = glowY;
+          glowActive = true;
+          requestAnimationFrame(animateGlow);
+        }
+      }, { passive: true });
+
+      function animateGlow() {
+        currentX += (glowX - currentX) * 0.14;
+        currentY += (glowY - currentY) * 0.14;
+        cursorGlow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        requestAnimationFrame(animateGlow);
+      }
+    }
+
+    // C. Subtle Hero Mouse Parallax
+    const heroSection = document.getElementById('hero');
+    const heroInner = heroSection ? heroSection.querySelector('.max-w-4xl') : null;
+    if (heroSection && heroInner) {
+      heroSection.addEventListener('mousemove', (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        heroInner.style.transform = `translate3d(${nx * -12}px, ${ny * -10}px, 0)`;
+        heroInner.style.transition = 'transform 0.25s ease-out';
+      }, { passive: true });
+
+      heroSection.addEventListener('mouseleave', () => {
+        heroInner.style.transform = 'translate3d(0, 0, 0)';
+        heroInner.style.transition = 'transform 0.6s ease-out';
+      });
+    }
+
+    // D. 3D Perspective Tilt + Specular Glare on Project & Timeline Cards
+    const tiltTargets = document.querySelectorAll('#projects-grid > div, #timeline-container .pattachitra-border-thin');
+    tiltTargets.forEach((card) => {
+      card.classList.add('tilt-card');
+      const glare = document.createElement('div');
+      glare.className = 'tilt-glare';
+      card.appendChild(glare);
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const px = (x / rect.width) * 100;
+        const py = (y / rect.height) * 100;
+
+        const rotateY = ((x / rect.width) - 0.5) * 9;   // max ±4.5deg
+        const rotateX = ((y / rect.height) - 0.5) * -9; // max ±4.5deg
+
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+        glare.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(212, 175, 55, 0.35) 0%, rgba(250, 246, 240, 0.08) 45%, transparent 75%)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  initMotionGraphics();
 
 });

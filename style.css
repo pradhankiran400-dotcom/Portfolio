@@ -681,3 +681,229 @@
     max-width: 100%;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   MOTION GRAPHICS & INTERACTIVE ANIMATIONS
+   ═══════════════════════════════════════════════════════════ */
+
+/* 1. Top Scroll Progress Bar */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #8B2612 0%, #D4AF37 60%, #FAF6F0 100%);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.75), 0 0 4px rgba(139, 38, 18, 0.6);
+  z-index: 9998;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* 2. Subtle Ambient Cursor Glow (Desktop) */
+#cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.09) 0%, rgba(139, 38, 18, 0.04) 40%, transparent 70%);
+  pointer-events: none;
+  transform: translate3d(-9999px, -9999px, 0);
+  z-index: -15;
+  transition: opacity 0.4s ease;
+  will-change: transform;
+}
+
+@media (hover: none), (pointer: coarse) {
+  #cursor-glow {
+    display: none;
+  }
+}
+
+/* 3. Hero Staggered Entrance & Floating Sacred Geometry */
+.hero-reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.98);
+  filter: blur(4px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+.hero-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+.hero-float {
+  animation: heroFloat 5s ease-in-out infinite;
+}
+
+@keyframes orbitPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.92) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.18) rotate(180deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.92) rotate(360deg);
+    opacity: 0.45;
+  }
+}
+
+.hero-orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px dashed rgba(212, 175, 55, 0.5);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.15);
+  pointer-events: none;
+  animation: orbitPulse 10s linear infinite;
+}
+
+/* Subtle Golden Shimmer on Hero Title */
+@keyframes textShimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.hero-shimmer-text {
+  background: linear-gradient(110deg, #FAF6F0 35%, #F3D98B 50%, #FAF6F0 65%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 7s ease-in-out infinite;
+}
+
+/* 4. Primary CTA Button Light Sweep */
+.cta-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(250, 246, 240, 0.28), transparent);
+  transform: skewX(-25deg);
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cta-shimmer:hover::after {
+  left: 135%;
+}
+
+/* 5. Interactive 3D Tilt Cards with Specular Sheen */
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.tilt-card .tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 30;
+  mix-blend-mode: soft-light;
+}
+
+.tilt-card:hover .tilt-glare {
+  opacity: 1;
+}
+
+/* 6. Staggered Skill Badge Pop-in */
+.skill-badge-hidden {
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+}
+
+.skill-badge-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.3s ease,
+              color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* 7. Section Divider Line Draw-in */
+.section-divider-animate > div {
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section-divider-animate > svg {
+  transform: scale(0) rotate(-45deg);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s;
+}
+
+.section-divider-animate.is-visible > div {
+  transform: scaleX(1);
+}
+
+.section-divider-animate.is-visible > svg {
+  transform: scale(1) rotate(0deg);
+}
+
+/* 8. Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal,
+  .fade-in-section,
+  .skill-badge-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    visibility: visible !important;
+    transition: none !important;
+  }
+
+  .hero-float,
+  .hero-orbit-ring,
+  .hero-shimmer-text {
+    animation: none !important;
+  }
+
+  .hero-shimmer-text {
+    -webkit-text-fill-color: #FAF6F0;
+  }
+
+  #cursor-glow {
+    display: none !important;
+  }
+}
